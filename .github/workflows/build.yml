@@ -1,4 +1,4 @@
-name: Napravi APK
+name: Napravi APK i AAB
 on:
   push:
     branches: [main]
@@ -16,18 +16,40 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
+          gradle-version: '8.11.1'
+      # Ako su u repozitorijumu podešene tajne KS_B64 (keystore u base64), KS_PASS i KS_ALIAS,
+      # koristi se taj ključ; inače ključ iz app/kalendar.keystore.
+      - name: Ključ za potpisivanje iz tajni
+        env:
+          KS_B64: ${{ secrets.KS_B64 }}
+        if: ${{ env.KS_B64 != '' }}
+        run: echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.keystore" && echo "KS_FILE=$RUNNER_TEMP/upload.keystore" >> "$GITHUB_ENV"
       - name: Build
-        run: gradle assembleRelease --no-daemon
-      - run: cp app/build/outputs/apk/release/app-release.apk PravoslavniKalendar.apk
+        env:
+          KS_PASS: ${{ secrets.KS_PASS }}
+          KS_ALIAS: ${{ secrets.KS_ALIAS }}
+        run: |
+          VC=$((GITHUB_RUN_NUMBER + 10))
+          [ -z "$KS_PASS" ] && unset KS_PASS
+          [ -z "$KS_ALIAS" ] && unset KS_ALIAS
+          gradle assembleRelease bundleRelease -Pvc=$VC --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk PravoslavniKalendar.apk
+          cp app/build/outputs/bundle/release/app-release.aab PravoslavniKalendar-PlayStore.aab
+          echo "VC=$VC" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
         with:
-          name: PravoslavniKalendar-apk
-          path: PravoslavniKalendar.apk
+          name: PravoslavniKalendar
+          path: |
+            PravoslavniKalendar.apk
+            PravoslavniKalendar-PlayStore.aab
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: Pravoslavni kalendar (build ${{ github.run_number }})
-          body: Preuzmi PravoslavniKalendar.apk na Android telefonu i instaliraj ga.
-          files: PravoslavniKalendar.apk
+          tag_name: v1.${{ env.VC }}
+          name: Pravoslavni kalendar 1.${{ env.VC }}
+          body: |
+            PravoslavniKalendar.apk – za direktnu instalaciju na Android telefonu.
+            PravoslavniKalendar-PlayStore.aab – za otpremanje u Google Play Console.
+          files: |
+            PravoslavniKalendar.apk
+            PravoslavniKalendar-PlayStore.aab
           make_latest: true

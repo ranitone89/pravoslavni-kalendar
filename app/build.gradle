@@ -1,20 +1,20 @@
 plugins { id 'com.android.application' }
 android {
     namespace 'rs.pravoslavni.kalendar'
-    compileSdk 34
+    compileSdk 36
     defaultConfig {
         applicationId 'rs.pravoslavni.kalendar'
         minSdk 26
-        targetSdk 34
-        versionCode 3
-        versionName '2.1'
+        targetSdk 36
+        versionCode((project.findProperty('vc') ?: '3') as int)
+        versionName '1.' + (project.findProperty('vc') ?: '3')
     }
     signingConfigs {
         kalendar {
-            storeFile file('kalendar.keystore')
-            storePassword 'kalendar123'
-            keyAlias 'kalendar'
-            keyPassword 'kalendar123'
+            storeFile file(System.getenv('KS_FILE') ?: 'kalendar.keystore')
+            storePassword System.getenv('KS_PASS') ?: 'kalendar123'
+            keyAlias System.getenv('KS_ALIAS') ?: 'kalendar'
+            keyPassword System.getenv('KS_PASS') ?: 'kalendar123'
         }
     }
     buildTypes {

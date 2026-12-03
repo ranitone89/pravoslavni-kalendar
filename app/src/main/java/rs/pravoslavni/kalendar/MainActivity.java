@@ -41,6 +41,15 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        if (web == null) { super.onBackPressed(); return; }
+        web.evaluateJavascript("window.onBack?window.onBack():false", v -> {
+            if (!"true".equals(v)) MainActivity.super.onBackPressed();
+        });
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         if (web != null) web.evaluateJavascript("window.onAppResume&&window.onAppResume()", null);

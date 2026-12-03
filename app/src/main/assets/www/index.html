@@ -12,177 +12,177 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Pravoslavni kalendar</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=PT+Serif:wght@700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: smiren, svečan, kao zidni crkveni kalendar u parohijskoj kući
-   IDEA: štampani srpski crkveni kalendar — crvena slova, stari i novi datum jedan pored drugog
-   PICTURE: sam mesečni kalendar, veliki, odmah ispod naslova
-   COLOUR and TYPE: cinober-crvena traka, belo polje, zlatni akcenat; PT Serif + PT Sans (ćirilica)
-   LAYOUT: traka sa današnjim danom, pa kalendar levo i izabrani dan desno; ispod godišnji spisak i pretraga */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#161012);--ink:light-dark(#1d1416,#f3ece9);--mut:light-dark(#6f5f61,#b9aaab);--red:light-dark(#b0121b,#ff6f6f);--band:light-dark(#8e0f17,#4b0c12);--gold:#d9ab3f;--line:light-dark(#ecdede,#3a2a2d);--soft:light-dark(#faf3f1,#211719);--voda:#2a6fb5;--ulje:#c39a1f;--riba:#16857f;--sir:#d07a2c;--strogi:#7a2f9e}
+/* VOICE: smiren i svečan, ali kao aplikacija — jedan zadatak po ekranu
+   IDEA: crkveni zidni kalendar razdeljen na listove: Danas, Mesec, Praznici, Podešavanja
+   PICTURE: na Danas veliki crveni datum kao otcepljeni list kalendara; na Kalendaru mesečna mreža
+   COLOUR and TYPE: cinober-crvena, belo, zlatni akcenat; PT Serif za brojeve i naslove, PT Sans za tekst
+   LAYOUT: niska crvena traka gore, sadržaj, traka sa karticama dole; detalji dana iskaču odozdo */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161012);--ink:light-dark(#1d1416,#f3ece9);--mut:light-dark(#6f5f61,#b9aaab);--red:light-dark(#b0121b,#ff6f6f);--band:light-dark(#8e0f17,#4b0c12);--gold:#d9ab3f;--line:light-dark(#ecdede,#3a2a2d);--soft:light-dark(#faf3f1,#211719);--voda:#2a6fb5;--ulje:#c39a1f;--riba:#16857f;--sir:#d07a2c;--strogi:#7a2f9e;--nav:64px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PT Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"PT Serif",Georgia,serif;line-height:1.1;margin:0;text-wrap:balance}
-.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "PT Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"PT Serif",Georgia,serif;line-height:1.1;margin:0}
 button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+.k-voda{background:var(--voda)}.k-ulje{background:var(--ulje)}.k-riba{background:var(--riba)}.k-sir{background:var(--sir)}.k-strogi{background:var(--strogi)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.top{background:var(--band);color:#fff;padding-top:max(clamp(22px,3.5vw,48px),calc(env(safe-area-inset-top) + 14px));padding-left:max(5vw,16px,env(safe-area-inset-left));padding-right:max(5vw,16px,env(safe-area-inset-right))}
-body{padding-bottom:env(safe-area-inset-bottom)}
-.top .wrap{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between}
-.top h1{font-size:clamp(32px,5vw,48px);display:flex;align-items:center;gap:14px}
-.top h1 svg{flex:none;width:.8em;height:1.05em}
-.top .sub{margin:6px 0 0;opacity:.85}
-.today{margin-top:14px;font-size:17px}.today b{color:#ffe2a3}
-.sw{display:flex;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:3px}
-.sw button{border:0;background:none;color:#fff;padding:8px 16px;border-radius:999px;min-height:40px}
-.sw button[aria-pressed=true]{background:#fff;color:var(--band);font-weight:700}
+.top{position:sticky;top:0;z-index:5;background:var(--band);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 18px 12px;display:flex;align-items:center;gap:10px}
+.top h1{font-size:20px;flex:1}.top svg{width:16px;height:22px;flex:none}
+.top .help{border:1px solid rgba(255,255,255,.5);background:none;color:#fff;border-radius:50%;width:36px;height:36px;font-weight:700}
+main{max-width:640px;margin:0 auto;padding:18px 16px calc(var(--nav) + env(safe-area-inset-bottom) + 24px)}
+.lbl{font-size:13px;color:var(--mut);font-weight:700;margin:22px 0 8px}
 </style>
-<header class="top band">
- <div class="wrap">
-  <div>
-   <h1><svg viewBox="0 0 40 56" aria-hidden="true" fill="none" stroke="var(--gold)" stroke-width="4" stroke-linecap="round"><path d="M20 3v50M12 10h16M6 21h28M10 41l20-6"/></svg><span data-t="Pravoslavni kalendar"></span></h1>
-   <p class="sub" data-t="Srpska pravoslavna crkva · novi i stari (julijanski) kalendar"></p>
-   <div class="today" id="today"></div>
-  </div>
-  <div class="sw" role="group" aria-label="Pismo">
-   <button id="bl" data-t="Latinica"></button><button id="bc" data-t="Ćirilica"></button>
-  </div>
- </div>
+<header class="top">
+ <svg viewBox="0 0 40 56" aria-hidden="true" fill="none" stroke="var(--gold)" stroke-width="5" stroke-linecap="round"><path d="M20 3v50M12 10h16M6 21h28M10 41l20-6"/></svg>
+ <h1 data-t="Pravoslavni kalendar"></h1>
+ <button class="help" id="hp" aria-label="Objašnjenje boja">?</button>
 </header>
+<main>
 
 <style>
-.main .wrap{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;align-items:start}
-@media(max-width:900px){.main .wrap{grid-template-columns:minmax(0,1fr)}}
-.nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
-.nav h2{font-size:28px;flex:1 1 180px}
-.ib{min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;font-size:20px}
-.pill{min-height:44px;border:1px solid var(--red);color:var(--red);background:none;border-radius:10px;padding:0 14px;font-weight:700}
-select,input[type=number],input[type=search]{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;font-size:16px}
-input[type=number]{width:92px}
-.wk,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.wk span{text-align:center;font-size:13px;color:var(--mut);padding:4px 0;font-weight:700}.wk span:last-child{color:var(--red)}
-.c{position:relative;min-height:92px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 7px;text-align:left;display:flex;flex-direction:column;gap:2px;transition:background .15s}
-.c:hover{background:var(--soft)}
-.c .n{font:700 22px/1 "PT Serif",serif}.c .o{font-size:13px;color:var(--mut)}
-.c .f{font-size:13px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-top:auto}
-.c.red .n,.c.red .f{color:var(--red)}.c.red .f{font-weight:700}
-.c.td{background:var(--soft)}.c.td .n{background:var(--red);color:#fff;border-radius:6px;padding:2px 5px;align-self:flex-start}
-.c.sel{outline:2px solid var(--red);outline-offset:-2px}
-.dot{position:absolute;top:9px;right:8px;width:10px;height:10px;border-radius:50%}
-.k-voda{background:var(--voda)}.k-ulje{background:var(--ulje)}.k-riba{background:var(--riba)}.k-sir{background:var(--sir)}.k-strogi{background:var(--strogi)}
-.leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:13px;color:var(--mut)}.leg span{display:flex;align-items:center;gap:6px}.leg i{position:static;display:inline-block}
-@media(max-width:600px){.c{min-height:58px;padding:5px}.c .f{display:none}.c .n{font-size:18px}.c .o{font-size:12px}.dot{top:auto;bottom:6px;right:6px;width:8px;height:8px}.nav h2{font-size:24px}}
-.day{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--soft)}
-.day .wd{color:var(--mut);font-size:15px}.day .wd::first-letter{text-transform:uppercase}.day h3{font-size:32px;margin:2px 0 6px}
-.day .old{color:var(--mut);margin:0 0 16px}.day ul{list-style:none;margin:0 0 16px;padding:0}
-.day li{padding:10px 0;border-top:1px solid var(--line);font-size:17px}.day li.r{color:var(--red);font-weight:700}
-.fast{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
-.fast .dot{position:static;flex:none;margin-top:6px}.fast small{display:block;color:var(--mut)}
-.next{margin-top:16px;font-size:15px}.next button{border:0;background:none;color:var(--red);font-weight:700;padding:0;text-decoration:underline}
+.hero{border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 8px 24px -16px rgba(80,0,0,.45)}
+.hero .leaf{background:var(--band);color:#fff;text-align:center;padding:16px 16px 18px;position:relative}
+.hero .leaf::before{content:"";position:absolute;left:18%;right:18%;top:8px;height:6px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 6px,transparent 6px 14px);border-radius:3px}
+.hero .wd{display:block;margin-top:8px;font-size:17px;opacity:.9}
+.hero .big{display:block;font:700 92px/1 "PT Serif",serif;color:#fff}
+.hero .my{display:block;font-size:19px;font-weight:700;color:#ffe2a3}
+.hero .od{display:block;font-size:15px;opacity:.85;margin-top:4px}
+.hero .body{padding:16px 18px 18px;background:var(--bg)}
+.fl{list-style:none;margin:0 0 14px;padding:0}.fl li{padding:8px 0;border-bottom:1px solid var(--line);font-size:17px}.fl li:last-child{border:0}.fl li.r{color:var(--red);font-weight:700}
+.fl li.none{color:var(--mut)}
+.fc{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border-radius:12px;padding:12px}.fc .dot{margin-top:6px}.fc small{display:block;color:var(--mut)}
+.nx{display:flex;align-items:center;gap:14px;margin-top:14px;border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--soft);width:100%;text-align:left}
+.nx .cd{font:700 26px/1 "PT Serif",serif;color:var(--red);white-space:nowrap;text-align:right;flex:none}
+.nx .cd small{display:block;font:13px "PT Sans",sans-serif;color:var(--mut)}
+.nx div{flex:1}.nx b{display:block;font-size:18px}.nx span{color:var(--mut);font-size:15px}
+.rows{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.rows button{width:100%;display:grid;grid-template-columns:4.6em minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;border:0;border-top:1px solid var(--line);background:var(--bg);padding:11px 14px;min-height:48px}
+.rows li:first-child button{border-top:0}
+.rows .dt{font-weight:700;white-space:nowrap}.rows .dt small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.rows .r{color:var(--red);font-weight:700}.rows .m{color:var(--mut)}
 </style>
-<main class="main band">
- <div class="wrap">
-  <section aria-label="Mesečni kalendar">
-   <div class="nav">
-    <button class="ib" id="pv" aria-label="Prethodni mesec">‹</button>
-    <h2 id="mt"></h2>
-    <button class="ib" id="nx" aria-label="Sledeći mesec">›</button>
-    <select id="ms" aria-label="Mesec"></select>
-    <input type="number" id="yi" min="1901" max="2099" aria-label="Godina">
-    <button class="pill" id="tb" data-t="Danas"></button>
-   </div>
-   <div class="wk" id="wk"></div>
-   <div class="grid" id="gr"></div>
-   <div class="leg" id="lg"></div>
-  </section>
-  <aside class="day" id="dy" aria-live="polite"></aside>
+<section id="v-danas" data-v>
+ <div id="dn"></div>
+</section>
+
+<style>
+.ch{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.ib{width:44px;height:44px;border:1px solid var(--line);background:var(--bg);border-radius:12px;font-size:22px;flex:none}
+.mt{flex:1;border:0;background:none;font:700 21px/1.1 "PT Serif",serif;padding:8px 2px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt::after{content:" ▾";font-size:14px;color:var(--mut)}
+.tdb{min-height:44px;border:1px solid var(--red);color:var(--red);background:none;border-radius:12px;padding:0 12px;font-weight:700;flex:none}
+.wk,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wk span{text-align:center;font-size:13px;color:var(--mut);font-weight:700;padding:2px 0 4px}.wk span:last-child{color:var(--red)}
+.c{position:relative;aspect-ratio:1/1.08;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:5px 6px;text-align:left;display:flex;flex-direction:column}
+.c .n{font:700 19px/1 "PT Serif",serif}.c .o{font-size:12px;color:var(--mut);margin-top:3px}
+.c .dot{position:absolute;bottom:6px;right:6px;width:8px;height:8px}
+.c.red .n{color:var(--red)}.c.td{background:var(--soft)}.c.td .n{background:var(--red);color:#fff;border-radius:6px;padding:2px 4px;align-self:flex-start}
+.c.sel{outline:2px solid var(--red);outline-offset:-2px}
+#gr{touch-action:pan-y}
+</style>
+<section id="v-kal" data-v hidden>
+ <div class="ch">
+  <button class="ib" id="pv" aria-label="Prethodni mesec">‹</button>
+  <button class="mt" id="mt" aria-label="Izaberi mesec i godinu"></button>
+  <button class="ib" id="nx" aria-label="Sledeći mesec">›</button>
+  <button class="tdb" id="tb" data-t="Danas"></button>
  </div>
+ <div class="wk" id="wk"></div>
+ <div class="grid" id="gr"></div>
+ <p class="lbl" id="mh"></p>
+ <ul class="rows" id="ml"></ul>
+</section>
+
+<style>
+.yn{display:flex;align-items:center;gap:8px;margin-bottom:12px}.yn h2{flex:1;text-align:center;font-size:24px}
+#q{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 14px;font-size:16px}
+.chips{display:flex;gap:8px;margin:12px 0}
+.chips button{min-height:40px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:0 16px}
+.chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.pas{display:flex;flex-wrap:wrap;gap:8px}.pas span{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:15px;white-space:nowrap}.pas b{color:var(--red)}
+</style>
+<section id="v-praz" data-v hidden>
+ <div class="yn"><button class="ib" id="ypv" aria-label="Prethodna godina">‹</button><h2 id="yt"></h2><button class="ib" id="ynx" aria-label="Sledeća godina">›</button></div>
+ <input type="search" id="q" autocomplete="off">
+ <div class="chips"><button id="ch1" data-t="Crvena slova"></button><button id="ch2" data-t="Svi praznici"></button></div>
+ <ul class="rows" id="pl"></ul>
+ <p class="lbl" data-t="Vaskrs narednih godina"></p>
+ <div class="pas" id="pa"></div>
+</section>
+
+<style>
+.card{border:1px solid var(--line);border-radius:16px;padding:6px 16px;margin-bottom:14px}
+.card h3{font:700 15px "PT Sans",sans-serif;color:var(--mut);margin:10px 0 2px}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:4px;margin:8px 0 12px}
+.seg button{flex:1;min-height:44px;border:0;background:none;border-radius:9px}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--red);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.ck{display:flex;gap:12px;align-items:flex-start;min-height:48px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.card h3+.ck{border-top:0}
+.ck input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--red)}.ck small{display:block;color:var(--mut)}
+.go{width:100%;min-height:50px;border:0;border-radius:14px;background:var(--red);color:#fff;font-weight:700;margin:4px 0 8px}
+.go.alt{background:none;color:var(--red);border:1px solid var(--red)}.go:disabled{opacity:.45}
+.msg{font-size:15px;min-height:1.4em}.note{font-size:13px;color:var(--mut)}
+</style>
+<section id="v-pod" data-v hidden>
+ <div class="card">
+  <h3 data-t="Pismo"></h3>
+  <div class="seg"><button id="bl" data-t="Latinica"></button><button id="bc" data-t="Ćirilica"></button></div>
+ </div>
+ <div class="card">
+  <h3 data-t="Podsećanja na"></h3>
+  <label class="ck"><input type="checkbox" data-c="crvena"><span><b data-t="Crvena slova"></b><small data-t="Božić, Vaskrs, Đurđevdan, Nikoljdan…"></small></span></label>
+  <label class="ck"><input type="checkbox" data-c="ostali"><span><b data-t="Ostali praznici i slave"></b><small data-t="Trifundan, Mladenci, Lučindan, Detinjci…"></small></span></label>
+  <label class="ck"><input type="checkbox" data-c="post"><span><b data-t="Početak posta"></b></span></label>
+  <label class="ck"><input type="checkbox" data-c="zad"><span><b data-t="Zadušnice"></b></span></label>
+ </div>
+ <div class="card">
+  <h3 data-t="Vreme podsećanja"></h3>
+  <label class="ck"><input type="checkbox" data-w="ned"><span><b data-t="Nedelju dana ranije u 18 časova"></b><small data-t="Dovoljno vremena za pripremu slave"></small></span></label>
+  <label class="ck"><input type="checkbox" data-w="tri"><span><b data-t="Tri dana ranije u 18 časova"></b></span></label>
+  <label class="ck"><input type="checkbox" data-w="dva"><span><b data-t="Dva dana ranije u 18 časova"></b></span></label>
+  <label class="ck"><input type="checkbox" data-w="pre"><span><b data-t="Dan ranije u 18 časova"></b></span></label>
+  <label class="ck"><input type="checkbox" data-w="isti"><span><b data-t="Istog dana u 8 časova"></b></span></label>
+ </div>
+ <button class="go" id="dl" data-t="Dodaj u kalendar telefona (.ics)"></button>
+ <button class="go alt" id="nt" data-t="Uključi obaveštenja"></button>
+ <p class="msg" id="mg" role="status"></p>
+ <p class="note" data-t="Kalendar obuhvata praznike, crvena slova i poznate svetitelje (ne sve dnevne spomene) za godine 1901–2099. Pravila posta su uopštena po tipiku; mesni običaji se razlikuju, pa se za lični post posavetujte sa svojim sveštenikom."></p>
+</section>
 </main>
 
 <style>
-.rem{background:var(--soft);border-top:1px solid var(--line)}
-.rem .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
-@media(max-width:900px){.rem .wrap{grid-template-columns:minmax(0,1fr)}}
-.rem h2{font-size:28px;margin-bottom:8px}.rem p{margin:0 0 14px;color:var(--mut)}
-.rem fieldset{border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 14px;background:var(--bg)}
-.rem legend{font-weight:700;padding:0 6px}
-.ck{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:8px 0;cursor:pointer}
-.ck input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--red)}.ck small{display:block;color:var(--mut)}
-.go{min-height:48px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:700;padding:0 20px;margin:4px 8px 8px 0}
-.go:disabled{opacity:.45;cursor:default}.go.alt{background:none;color:var(--red);border:1px solid var(--red)}
-.pv{list-style:none;margin:0;padding:0;background:var(--bg);border:1px solid var(--line);border-radius:14px}
-.pv li{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:10px;padding:10px 14px;border-top:1px solid var(--line)}.pv li:first-child{border-top:0}
-.pv .dt{font-weight:700;white-space:nowrap}.pv .r{color:var(--red);font-weight:700}
-.msg{font-size:15px;min-height:1.5em;color:var(--ink)}
-.steps{font-size:15px;color:var(--mut);padding-left:1.2em;margin:10px 0 0}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{height:var(--nav);border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:var(--mut)}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current=page]{color:var(--red);font-weight:700}
+.scrim{position:fixed;inset:0;z-index:8;background:rgba(20,5,8,.45);opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:9;max-width:640px;margin:0 auto;background:var(--bg);border-radius:22px 22px 0 0;padding:10px 20px calc(env(safe-area-inset-bottom) + 20px);max-height:85vh;overflow:auto;transform:translateY(105%);transition:transform .25s ease}
+.sheet.on{transform:none}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.sheet .wd{color:var(--mut)}.sheet h2{font-size:30px;margin:2px 0 4px}.sheet .od{color:var(--mut);margin:0 0 12px}
+.sheet .x{width:100%;min-height:48px;margin-top:16px;border:1px solid var(--line);background:var(--soft);border-radius:14px;font-weight:700}
+.mg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mg button{min-height:48px;border:1px solid var(--line);background:var(--bg);border-radius:12px}
+.mg button[aria-current=true]{background:var(--red);color:#fff;border-color:var(--red);font-weight:700}
+.lg{list-style:none;margin:0;padding:0}.lg li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 </style>
-<section class="rem band" id="podsecanja">
- <div class="wrap">
-  <div>
-   <h2 data-t="Podsećanja na praznike"></h2>
-   <p data-t="Izaberi na šta želiš podsećanje i kada. Najpouzdanije je da dodaš praznike u kalendar telefona: tada obaveštenja stižu u tačno vreme, i kad je aplikacija zatvorena. Tvoj izbor ostaje zapamćen."></p>
-   <fieldset><legend data-t="Na šta"></legend>
-    <label class="ck"><input type="checkbox" data-c="crvena"><span><b data-t="Crvena slova"></b><small data-t="Božić, Vaskrs, Đurđevdan, Nikoljdan i drugi veliki praznici"></small></span></label>
-    <label class="ck"><input type="checkbox" data-c="ostali"><span><b data-t="Ostali praznici i svetitelji"></b><small data-t="Slave i spomeni koji nisu crveno slovo (Trifundan, Mladenci, Lučindan…)"></small></span></label>
-    <label class="ck"><input type="checkbox" data-c="post"><span><b data-t="Početak posta"></b><small data-t="Veliki, Petrovdanski, Gospojinski i Božićni post"></small></span></label>
-    <label class="ck"><input type="checkbox" data-c="zad"><span><b data-t="Zadušnice"></b><small data-t="Zimske, Duhovske i Mitrovske"></small></span></label>
-   </fieldset>
-   <fieldset><legend data-t="Kada"></legend>
-    <label class="ck"><input type="checkbox" data-w="pre"><span><b data-t="Dan ranije u 18 časova"></b></span></label>
-    <label class="ck"><input type="checkbox" data-w="isti"><span><b data-t="Istog dana u 8 časova"></b></span></label>
-   </fieldset>
-   <button class="go" id="dl" data-t="Dodaj u kalendar telefona (.ics)"></button><button class="go alt" id="nt" data-t="Uključi obaveštenja u aplikaciji"></button>
-   <div class="msg" id="mg" role="status"></div>
-   <ol class="steps"><li data-t="Dodirni „Dodaj u kalendar telefona“."></li><li data-t="iPhone: izaberi „Dodaj sve“. Android: otvori preuzeti fajl i izaberi Google kalendar."></li><li data-t="Obaveštenja u aplikaciji javljaju praznik danas i sutra kad otvoriš aplikaciju."></li><li data-t="Jednom godišnje ponovo dodaj kalendar za narednih 12 meseci."></li></ol>
-  </div>
-  <div>
-   <h2 id="ph"></h2>
-   <ul class="pv" id="pl"></ul>
-  </div>
- </div>
-</section>
-
-<style>
-.low{border-top:1px solid var(--line)}
-.low .wrap{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;align-items:start}
-@media(max-width:900px){.low .wrap{grid-template-columns:minmax(0,1fr)}}
-.low h2{font-size:28px;margin-bottom:12px}
-.yl{list-style:none;margin:0;padding:0;columns:2 300px;column-gap:28px}
-.yl li{break-inside:avoid}
-.yl button{width:100%;display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:9px 2px;min-height:44px}
-.yl button:hover{background:var(--soft)}
-.yl .dt{font-weight:700;color:var(--red);white-space:nowrap}.yl .dt small{display:block;color:var(--mut);font-weight:400}
-.pas{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
-.pas span{border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:15px;white-space:nowrap}.pas b{color:var(--red)}
-#q{width:100%}
-.res{list-style:none;margin:10px 0 0;padding:0}.res button{width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 2px;min-height:44px}
-.res small{display:block;color:var(--mut)}
-.note{font-size:13px;color:var(--mut);margin-top:22px}
-</style>
-<section class="low band">
- <div class="wrap">
-  <div>
-   <h2 id="yh"></h2>
-   <ul class="yl" id="yl"></ul>
-  </div>
-  <div>
-   <h2 data-t="Vaskrs narednih godina"></h2>
-   <div class="pas" id="pa"></div>
-   <h2 data-t="Pronađi slavu ili svetitelja"></h2>
-   <input type="search" id="q" autocomplete="off">
-   <ul class="res" id="rs"></ul>
-   <p class="note" data-t="Kalendar obuhvata praznike, crvena slova i poznate svetitelje (ne sve dnevne spomene) za godine 1901–2099. Pravila posta su uopštena po tipiku; mesni običaji se razlikuju, pa se za lični post posavetujte sa svojim sveštenikom."></p>
-  </div>
- </div>
-</section>
+<nav class="tabs" aria-label="Glavni meni">
+ <button data-tab="danas"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span data-t="Danas"></span></button>
+ <button data-tab="kal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-t="Kalendar"></span></button>
+ <button data-tab="praz"><svg viewBox="0 0 24 24"><path d="M12 3v18M8 6h8M5 10h14M8 17l8-2.5"/></svg><span data-t="Praznici"></span></button>
+ <button data-tab="pod"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span data-t="Podešavanja"></span></button>
+</nav>
+<div class="scrim" id="sc"></div>
+<div class="sheet" id="sh" role="dialog" aria-modal="true"><div class="grab"></div><div id="shc"></div></div>
 
 <script>
 {
@@ -304,92 +304,102 @@ function fast(d){const y=d.getFullYear(),{P}=year(y),k=diff(d,P),w=d.getDay(),M=
  if(md>=1220||md<=105){if(md<=105&&md>=102)return we?'ulje':'voda';if(we)return'riba';return w===3||w===5?'voda':'ulje'}
  if(w===3||w===5)return red?'riba':'voda';
  return'mrs'}
+
 const TODAY=(()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())})();
-let vy=TODAY.getFullYear(),vm=TODAY.getMonth(),sel=TODAY;
-if(vy<1901||vy>2099){vy=2026;vm=0;sel=new Date(2026,0,7)}
+let vy=TODAY.getFullYear(),vm=TODAY.getMonth(),sel=null,tab='danas',py=vy,pAll=false;
+if(vy<1901||vy>2099){vy=py=2026;vm=0}
 const $=id=>document.getElementById(id);
 const plural=n=>n%10===1&&n%100!==11?'dan':'dana';
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const inDays=n=>n===0?'danas':n===1?'sutra':'za '+n+' '+plural(n);
 function nextFeast(from){for(let i=0;i<400;i++){const d=add(from,i);if(d.getFullYear()>2099)break;const f=feasts(d).find(x=>x.r);if(f)return[d,f,i]}return null}
+const fHTML=fs=>`<ul class="fl">${fs.length?fs.map(f=>`<li class="${f.r?'r':''}">${T(f.n)}</li>`).join(''):`<li class="none">${T('Nema većeg praznika.')}</li>`}</ul>`;
+const fcHTML=d=>{const k=fast(d);return`<div class="fc">${k!=='mrs'?`<i class="dot k-${k}"></i>`:''}<div><b>${T(FT[k][0])}</b><small>${T(FT[k][1])}</small></div></div>`};
+const gk=d=>d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();
+const rowHTML=(d,f,sub)=>`<li><button data-go="${gk(d)}"><span class="dt">${T(fmtS(d))}<small>${T(WD[d.getDay()])}</small></span><span class="${f.r?'r':''}">${T(f.n)}</span>${sub||''}</button></li>`;
+
+/* ----- sheet ----- */
+let sheetOpen=false;
+function openSheet(h){$('shc').innerHTML=h;$('sh').classList.add('on');$('sc').classList.add('on');sheetOpen=true}
+function closeSheet(){$('sh').classList.remove('on');$('sc').classList.remove('on');sheetOpen=false}
+$('sc').onclick=closeSheet;
+function daySheet(d){sel=d;openSheet(`<div class="wd">${T(cap(WD[d.getDay()]))}${same(d,TODAY)?' · '+T('danas'):''}</div><h2>${T(fmt(d))}</h2><p class="od">${T('Po starom kalendaru: '+fmt(old(d)))}</p>${fHTML(feasts(d))}${fcHTML(d)}<button class="x" data-close>${T('Zatvori')}</button>`);if(tab==='kal')renderCal()}
+function monthSheet(){let y=vy;const draw=()=>{$('shc').innerHTML=`<div class="yn"><button class="ib" data-yy="-1" aria-label="Prethodna godina">‹</button><h2>${y}.</h2><button class="ib" data-yy="1" aria-label="Sledeća godina">›</button></div><div class="mg">${MN.map((m,i)=>`<button data-mm="${i}" aria-current="${i===vm&&y===vy}">${T(cap(m))}</button>`).join('')}</div><button class="x" data-close>${T('Zatvori')}</button>`};
+ openSheet('');draw();$('shc').onclick=e=>{const a=e.target.closest('[data-yy]'),b=e.target.closest('[data-mm]');if(a){y=Math.min(2099,Math.max(1901,y+ +a.dataset.yy));draw()}if(b){vy=y;vm=+b.dataset.mm;closeSheet();$('shc').onclick=null;renderCal()}}}
+function legendSheet(){openSheet(`<h2>${T('Boje u kalendaru')}</h2><ul class="lg" style="margin-top:12px">${['voda','ulje','riba','sir','strogi'].map(k=>`<li><i class="dot k-${k}"></i><span><b>${T(FT[k][0])}</b><br><small>${T(FT[k][1])}</small></span></li>`).join('')}<li><b style="color:var(--red);font-family:'PT Serif',serif;font-size:20px">19</b><span>${T('Crveni datum — crveno slovo ili nedelja')}</span></li><li><span style="font-size:13px;color:var(--mut);width:22px">6</span><span>${T('Mali broj — datum po starom kalendaru')}</span></li></ul><button class="x" data-close>${T('Zatvori')}</button>`)}
+$('hp').onclick=legendSheet;
+
+/* ----- tabs ----- */
+function show(t){tab=t;document.querySelectorAll('[data-v]').forEach(s=>s.hidden=s.id!=='v-'+t);document.querySelectorAll('[data-tab]').forEach(b=>b.toggleAttribute('aria-current',b.dataset.tab===t)||b.dataset.tab===t&&b.setAttribute('aria-current','page'));scrollTo(0,0);render()}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+
+/* ----- views ----- */
+function renderDanas(){const d=TODAY,nf=nextFeast(add(d,1)),rows=[];
+ for(let i=1;i<=7;i++){const x=add(d,i);feasts(x).forEach(f=>rows.push([x,f]))}
+ $('dn').innerHTML=`<div class="hero"><div class="leaf"><span class="wd">${T(cap(WD[d.getDay()]))}</span><span class="big">${d.getDate()}</span><span class="my">${T(cap(MN[d.getMonth()])+' '+d.getFullYear()+'.')}</span><span class="od">${T('po starom '+old(d).getDate()+'. '+MN[old(d).getMonth()])}</span></div><div class="body">${fHTML(feasts(d))}${fcHTML(d)}</div></div>`+
+ (nf?`<button class="nx" data-go="${gk(nf[0])}"><div><span>${T('Sledeće crveno slovo')}</span><b style="color:var(--red)">${T(nf[1].s||nf[1].n)}</b><span>${T(WD[nf[0].getDay()]+', '+fmtS(nf[0]))}</span></div><span class="cd">${T(inDays(nf[2]+1))}</span></button>`:'')+
+ `<p class="lbl">${T('Narednih 7 dana')}</p><ul class="rows">${rows.length?rows.map(([x,f])=>rowHTML(x,f)).join(''):`<li><button disabled><span></span><span class="m">${T('Nema praznika.')}</span></button></li>`}</ul>`}
+function renderCal(){$('mt').textContent=t(cap(MN[vm])+' '+vy+'.');$('wk').innerHTML=WS.map(w=>`<span>${T(w)}</span>`).join('');
+ const off=(new Date(vy,vm,1).getDay()+6)%7,n=new Date(vy,vm+1,0).getDate();let h='<span></span>'.repeat(off);const list=[];
+ for(let d=1;d<=n;d++){const dt=new Date(vy,vm,d),fs=feasts(dt),red=fs.some(f=>f.r)||dt.getDay()===0,fk=fast(dt);fs.forEach(f=>list.push([dt,f]));
+  h+=`<button class="c${red?' red':''}${same(dt,TODAY)?' td':''}${same(dt,sel)?' sel':''}" data-d="${d}" aria-label="${T(WD[dt.getDay()]+', '+fmt(dt))}"><span class="n">${d}</span><span class="o">${old(dt).getDate()}</span>${fk!=='mrs'?`<i class="dot k-${fk}"></i>`:''}</button>`}
+ $('gr').innerHTML=h;$('mh').textContent=t('Praznici u mesecu '+MN[vm]);$('ml').innerHTML=list.map(([d,f])=>rowHTML(d,f)).join('')}
+function renderPraz(){$('yt').textContent=py+'.';$('ch1').setAttribute('aria-pressed',!pAll);$('ch2').setAttribute('aria-pressed',pAll);
+ const q=norm($('q').value.trim()),{m}=year(py),out=[];m.forEach((l,k)=>{const[mo,da]=k.split('-').map(Number);l.forEach(f=>{if(q.length>=2?norm(f.n).includes(q):(pAll||f.r))out.push([new Date(py,mo,da),f])})});
+ out.sort((a,b)=>a[0]-b[0]);$('pl').innerHTML=out.length?out.map(([d,f])=>rowHTML(d,f)).join(''):`<li><button disabled><span></span><span class="m">${T('Nema rezultata.')}</span></button></li>`;
+ const ys=[];for(let y=py;y<py+6&&y<=2099;y++)ys.push(y);$('pa').innerHTML=ys.map(y=>`<span>${y}: <b>${T(fmtS(pascha(y)))}</b></span>`).join('')}
+function render(){if(tab==='danas')renderDanas();if(tab==='kal')renderCal();if(tab==='praz')renderPraz();if(tab==='pod')renderRem()}
 function renderStatic(){document.documentElement.lang=S==='c'?'sr-Cyrl':'sr-Latn';document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
- $('bl').setAttribute('aria-pressed',S==='l');$('bc').setAttribute('aria-pressed',S==='c');
- $('ms').innerHTML=MN.map((m,i)=>`<option value="${i}">${T(m[0].toUpperCase()+m.slice(1))}</option>`).join('');
- $('wk').innerHTML=WS.map(w=>`<span>${T(w)}</span>`).join('');
- $('q').placeholder=t('npr. Nikoljdan, Đurđevdan, Sv. Petka…');
- $('lg').innerHTML=['voda','ulje','riba','sir','strogi'].map(k=>`<span><i class="dot k-${k}"></i>${T(FT[k][0])}</span>`).join('')+`<span style="color:var(--red);font-weight:700">${T('Crveno — crveno slovo')}</span>`;
- const fd=fast(TODAY),nf=nextFeast(add(TODAY,1));
- $('today').innerHTML=`${T('Danas je')} <b>${T(WD[TODAY.getDay()]+', '+fmt(TODAY))}</b> · ${T('po starom')} ${T(fmt(old(TODAY)))} · ${T(FT[fd][0])}`+(nf?`<br>${T('Sledeće crveno slovo:')} <b>${T(nf[1].s||nf[1].n)}</b> ${T('za '+(nf[2]+1)+' '+plural(nf[2]+1))}`:'')}
-function renderGrid(){$('mt').textContent=t(MN[vm][0].toUpperCase()+MN[vm].slice(1)+' '+vy+'.');$('ms').value=vm;$('yi').value=vy;
- const first=new Date(vy,vm,1),off=(first.getDay()+6)%7,n=new Date(vy,vm+1,0).getDate();let h='<span></span>'.repeat(off);
- for(let d=1;d<=n;d++){const dt=new Date(vy,vm,d),fs=feasts(dt),red=fs.some(f=>f.r)||dt.getDay()===0,o=old(dt),fk=fast(dt),lab=fs.length?(fs[0].s||fs[0].n):'';
-  const os=o.getDate()+(o.getDate()===1||d===1?' '+MN[o.getMonth()].slice(0,3)+'.':'');
-  h+=`<button class="c${red?' red':''}${same(dt,TODAY)?' td':''}${same(dt,sel)?' sel':''}" data-d="${d}" aria-label="${T(WD[dt.getDay()]+', '+fmt(dt)+(lab?', '+lab:''))}"><span class="n">${d}</span><span class="o">${T(os)}</span>${fk!=='mrs'?`<i class="dot k-${fk}" title="${T(FT[fk][0])}"></i>`:''}<span class="f">${T(lab)}</span></button>`}
- $('gr').innerHTML=h}
-function renderDay(){const d=sel,fs=feasts(d),fk=fast(d),nf=nextFeast(add(d,1));
- $('dy').innerHTML=`<div class="wd">${T(WD[d.getDay()])}${same(d,TODAY)?' · '+T('danas'):''}</div><h3>${T(fmt(d))}</h3><p class="old">${T('Po starom kalendaru: '+fmt(old(d)))}</p>`+
- (fs.length?`<ul>${fs.map(f=>`<li class="${f.r?'r':''}">${T(f.n)}</li>`).join('')}</ul>`:`<ul><li>${T(d.getDay()===0?'Nedelja — dan Gospodnji':'Nema većeg praznika u ovom kalendaru.')}</li></ul>`)+
- `<div class="fast">${fk!=='mrs'?`<i class="dot k-${fk}"></i>`:''}<div><b>${T(FT[fk][0])}</b><small>${T(FT[fk][1])}</small></div></div>`+
- (nf?`<p class="next">${T('Sledeće crveno slovo:')} <button data-go="${nf[0].getFullYear()}-${nf[0].getMonth()}-${nf[0].getDate()}">${T((nf[1].s||nf[1].n)+', '+fmtS(nf[0]))}</button> ${T('— za '+(nf[2]+1)+' '+plural(nf[2]+1))}</p>`:'')}
-function renderYear(){$('yh').textContent=t('Crvena slova u '+vy+'. godini');const{m}=year(vy),rows=[];
- m.forEach((l,k)=>{const[mo,da]=k.split('-').map(Number);l.filter(f=>f.r).forEach(f=>rows.push([new Date(vy,mo,da),f]))});
- rows.sort((a,b)=>a[0]-b[0]);
- $('yl').innerHTML=rows.map(([d,f])=>`<li><button data-go="${vy}-${d.getMonth()}-${d.getDate()}"><span class="dt">${T(fmtS(d))}<small>${T(WD[d.getDay()])}</small></span><span>${T(f.n)}</span></button></li>`).join('');
- const ys=[];for(let y=vy;y<vy+6&&y<=2099;y++)ys.push(y);
- $('pa').innerHTML=ys.map(y=>{const p=pascha(y);return`<span>${y}: <b>${T(fmtS(p))}</b></span>`}).join('')}
-function renderSearch(){const q=norm($('q').value.trim());if(q.length<2){$('rs').innerHTML='';return}
- const{m}=year(vy),out=[];m.forEach((l,k)=>{const[mo,da]=k.split('-').map(Number);l.forEach(f=>{if(norm(f.n).includes(q))out.push([new Date(vy,mo,da),f])})});
- out.sort((a,b)=>a[0]-b[0]);
- $('rs').innerHTML=out.length?out.slice(0,30).map(([d,f])=>`<li><button data-go="${vy}-${d.getMonth()}-${d.getDate()}">${T(f.n)}<small>${T(WD[d.getDay()]+', '+fmt(d)+' · po starom '+fmtS(old(d)))}</small></button></li>`).join(''):`<li style="padding:10px 2px;color:var(--mut)">${T('Nema rezultata u '+vy+'. godini.')}</li>`}
+ $('bl').setAttribute('aria-pressed',S==='l');$('bc').setAttribute('aria-pressed',S==='c');$('q').placeholder=t('Pretraga: Nikoljdan, Sv. Petka…')}
+
+/* ----- events ----- */
+const shift=n=>{let m=vm+n,y=vy;if(m<0){m=11;y--}if(m>11){m=0;y++}if(y<1901||y>2099)return;vy=y;vm=m;renderCal()};
+$('pv').onclick=()=>shift(-1);$('nx').onclick=()=>shift(1);$('mt').onclick=monthSheet;
+$('tb').onclick=()=>{vy=TODAY.getFullYear();vm=TODAY.getMonth();renderCal()};
+$('gr').onclick=e=>{const b=e.target.closest('[data-d]');if(b)daySheet(new Date(vy,vm,+b.dataset.d))};
+let tx=null,ty=0;$('gr').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+$('gr').addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)shift(dx<0?1:-1)});
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]')){closeSheet();return}const b=e.target.closest('[data-go]');if(!b)return;const[y,m,d]=b.dataset.go.split('-').map(Number);vy=y;vm=m;daySheet(new Date(y,m,d))});
+$('ypv').onclick=()=>{if(py>1901){py--;renderPraz()}};$('ynx').onclick=()=>{if(py<2099){py++;renderPraz()}};
+$('ch1').onclick=()=>{pAll=false;renderPraz()};$('ch2').onclick=()=>{pAll=true;renderPraz()};$('q').oninput=renderPraz;
+const setS=s=>{S=s;try{localStorage.setItem('pk-s',s)}catch(e){}renderStatic();render()};$('bl').onclick=()=>setS('l');$('bc').onclick=()=>setS('c');
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetOpen)closeSheet()});
+window.onBack=()=>{if(sheetOpen){closeSheet();return true}if(tab!=='danas'){show('danas');return true}return false};
+
+/* ----- reminders ----- */
 let PR={c:['crvena'],w:['pre']};try{const s=JSON.parse(localStorage.getItem('pk-r'));if(s&&s.c&&s.w)PR=s}catch(e){}
 const cat=f=>f.r?'crvena':/počinje .*post/i.test(f.n)?'post':/zadušnice/i.test(f.n)?'zad':'ostali';
 function remList(){const out=[];for(let i=0;i<366;i++){const d=add(TODAY,i);if(d.getFullYear()>2099)break;const fs=feasts(d).filter(f=>PR.c.includes(cat(f)));if(fs.length)out.push([d,fs])}return out}
+const WH={ned:[7,18,'Za nedelju dana: '],tri:[3,18,'Za 3 dana: '],dva:[2,18,'Prekosutra: '],pre:[1,18,'Sutra: '],isti:[0,8,'Danas: ']};
+const APP=window.AndroidApp,canN='Notification' in window;
 function renderRem(){document.querySelectorAll('[data-c]').forEach(b=>b.checked=PR.c.includes(b.dataset.c));document.querySelectorAll('[data-w]').forEach(b=>b.checked=PR.w.includes(b.dataset.w));
- const l=remList(),n=l.reduce((a,x)=>a+x[1].length,0);$('ph').textContent=t(n?'Narednih 12 meseci: '+n+' podsećanja':'Nije izabrano ništa');
- $('pl').innerHTML=l.slice(0,8).map(([d,fs])=>`<li><span class="dt">${T(fmtS(d))}</span><span>${fs.map(f=>`<span class="${f.r?'r':''}">${T(f.n)}</span>`).join('<br>')}</span></li>`).join('')+(l.length>8?`<li><span></span><span style="color:var(--mut)">${T('i još '+(n-l.slice(0,8).reduce((a,x)=>a+x[1].length,0))+'…')}</span></li>`:'');
- $('dl').disabled=!n||!PR.w.length}
+ const n=remList().reduce((a,x)=>a+x[1].length,0);$('dl').disabled=!n||!PR.w.length;
+ if(APP){$('dl').hidden=$('nt').hidden=true}else if(!canN)$('nt').hidden=true;else{$('nt').textContent=t(Notification.permission==='granted'?'Obaveštenja su uključena — probaj':'Uključi obaveštenja');$('nt').disabled=Notification.permission==='denied'}
+ if(!$('mg').dataset.keep)$('mg').textContent=t(n&&PR.w.length?'Podsećanja u narednih 12 meseci: '+n+'.':'Podsećanja su isključena.');syncApp()}
 const p2=x=>String(x).padStart(2,'0'),ymd=d=>d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());
 const ie=s=>s.replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
 const fold=l=>{const o=[];let s=l;while(s.length>70){o.push(s.slice(0,70));s=' '+s.slice(70)}o.push(s);return o.join('\r\n')};
 function ics(){const now=new Date(),st=now.getUTCFullYear()+p2(now.getUTCMonth()+1)+p2(now.getUTCDate())+'T'+p2(now.getUTCHours())+p2(now.getUTCMinutes())+'00Z',L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Pravoslavni kalendar//SR','CALSCALE:GREGORIAN','X-WR-CALNAME:'+ie(t('Pravoslavni praznici'))];
  remList().forEach(([d,fs])=>fs.forEach((f,i)=>{const sum=t(f.n)+(f.r?' ✝':''),desc=t('Po starom kalendaru: '+fmt(old(d))+'\n'+FT[fast(d)][0]);
   L.push('BEGIN:VEVENT','UID:pk-'+ymd(d)+'-'+i+'-'+norm(f.s||f.n).replace(/[^a-z0-9]/g,'').slice(0,20)+'@pravoslavni-kalendar','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+ymd(d),'DTEND;VALUE=DATE:'+ymd(add(d,1)),'SUMMARY:'+ie(sum),'DESCRIPTION:'+ie(desc),'TRANSP:TRANSPARENT');
-  if(PR.w.includes('pre'))L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ie(t('Sutra: ')+sum),'TRIGGER:-PT6H','END:VALARM');
-  if(PR.w.includes('isti'))L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ie(t('Danas: ')+sum),'TRIGGER:PT8H','END:VALARM');
+  Object.entries(WH).forEach(([k,[n,h,w]])=>{if(PR.w.includes(k))L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ie(t(w)+sum),'TRIGGER:'+(n?'-P'+(n-1)+'DT'+(24-h)+'H':'PT'+h+'H'),'END:VALARM')});
   L.push('END:VEVENT')}));L.push('END:VCALENDAR');return L.map(fold).join('\r\n')+'\r\n'}
-const saveR=()=>{try{localStorage.setItem('pk-r',JSON.stringify(PR))}catch(e){}};
-document.querySelectorAll('[data-c],[data-w]').forEach(b=>b.onchange=()=>{const k=b.dataset.c?'c':'w',v=b.dataset.c||b.dataset.w;PR[k]=PR[k].filter(x=>x!==v);if(b.checked)PR[k].push(v);saveR();$('mg').textContent='';renderRem()});
-$('dl').onclick=()=>{try{const u=URL.createObjectURL(new Blob([ics()],{type:'text/calendar;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='pravoslavni-praznici.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);$('mg').textContent=t('Fajl je napravljen. Otvori ga i dodaj događaje u kalendar.')}catch(e){$('mg').textContent=t('Pravljenje fajla nije uspelo.')}};
-const canN='Notification' in window;
-async function notify(force){if(!canN||Notification.permission!=='granted')return;const ds=[[TODAY,'Danas'],[add(TODAY,1),'Sutra']],k='pk-n-'+ymd(TODAY);let done=false;try{done=localStorage.getItem(k)}catch(e){}if(done&&!force)return;
- const lines=[];ds.forEach(([d,w])=>feasts(d).filter(f=>PR.c.includes(cat(f))).forEach(f=>lines.push(t(w+': '+f.n+(f.r?' (crveno slovo)':'')))));
+function syncApp(){if(!APP)return;const L=[],now=Date.now();remList().forEach(([d,fs])=>fs.forEach(f=>{const nm=t(f.n),od=t('Po starom kalendaru: '+fmt(old(d)))+(f.r?t(' · crveno slovo'):'');
+ Object.entries(WH).forEach(([k,[n,h,w]])=>{if(!PR.w.includes(k))return;const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()-n,h,0).getTime();if(x>now)L.push({t:x,title:t(w)+nm,body:od})})}));
+ try{APP.setReminders(JSON.stringify(L));if(!APP.notificationsAllowed())$('mg').textContent=t('Obaveštenja su isključena u podešavanjima telefona — uključi ih za ovu aplikaciju.')}catch(e){}}
+async function notify(force){if(!canN||Notification.permission!=='granted')return;const k='pk-n-'+ymd(TODAY);let done=false;try{done=localStorage.getItem(k)}catch(e){}if(done&&!force)return;
+ const lines=[];[[TODAY,'Danas'],[add(TODAY,1),'Sutra']].forEach(([d,w])=>feasts(d).filter(f=>PR.c.includes(cat(f))).forEach(f=>lines.push(t(w+': '+f.n+(f.r?' (crveno slovo)':'')))));
  if(!lines.length){if(force)lines.push(t('Danas i sutra nema praznika sa tvog spiska.'));else return}
- try{const r=await navigator.serviceWorker?.ready;const o={body:lines.join('\n'),icon:'icon-192.png',badge:'icon-192.png',tag:'pk-'+ymd(TODAY)};if(r)await r.showNotification(t('Pravoslavni kalendar'),o);else new Notification(t('Pravoslavni kalendar'),o);localStorage.setItem(k,'1')}catch(e){}}
-function ntBtn(){if(!canN){$('nt').hidden=true;return}$('nt').textContent=t(Notification.permission==='granted'?'Obaveštenja su uključena — probaj':'Uključi obaveštenja u aplikaciji');$('nt').disabled=Notification.permission==='denied'}
-$('nt').onclick=async()=>{if(Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){$('mg').textContent=t('Obaveštenja nisu dozvoljena. Na iPhone-u aplikacija prvo mora biti dodata na početni ekran.');ntBtn();return}}ntBtn();notify(true)};
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){const n=new Date();if(n.getDate()!==TODAY.getDate())location.reload();else notify()}});
-function all(){renderStatic();renderGrid();renderDay();renderYear();renderSearch();renderRem();ntBtn()}
-function go(y,m,d){vy=Math.min(2099,Math.max(1901,y));vm=m;if(d)sel=new Date(vy,vm,d);renderGrid();renderDay();renderYear();renderSearch()}
-function shift(n){let m=vm+n,y=vy;if(m<0){m=11;y--}if(m>11){m=0;y++}if(y<1901||y>2099)return;go(y,m)}
-$('pv').onclick=()=>shift(-1);$('nx').onclick=()=>shift(1);
-$('tb').onclick=()=>go(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate());
-$('ms').onchange=e=>go(vy,+e.target.value);
-$('yi').onchange=e=>{const y=parseInt(e.target.value,10);if(y>=1901&&y<=2099)go(y,vm);else e.target.value=vy};
-$('gr').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;sel=new Date(vy,vm,+b.dataset.d);renderGrid();renderDay();if(innerWidth<900)$('dy').scrollIntoView({behavior:'smooth',block:'nearest'})};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const[y,m,d]=b.dataset.go.split('-').map(Number);go(y,m,d);document.querySelector('.main').scrollIntoView({behavior:'smooth'})});
-$('q').oninput=renderSearch;
-const setS=s=>{S=s;try{localStorage.setItem('pk-s',s)}catch(e){}all()};
-$('bl').onclick=()=>setS('l');$('bc').onclick=()=>setS('c');
-document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;if(e.key==='ArrowLeft')shift(-1);if(e.key==='ArrowRight')shift(1)});
-const APP=window.AndroidApp;
-function syncApp(){if(!APP)return;const L=[],now=Date.now();remList().forEach(([d,fs])=>fs.forEach(f=>{const nm=t(f.n),od=t('Po starom kalendaru: '+fmt(old(d)));
- if(PR.w.includes('pre')){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1,18,0).getTime();if(x>now)L.push({t:x,title:t('Sutra: ')+nm,body:od+(f.r?t(' · crveno slovo'):'')})}
- if(PR.w.includes('isti')){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate(),8,0).getTime();if(x>now)L.push({t:x,title:t('Danas: ')+nm,body:od+(f.r?t(' · crveno slovo'):'')})}}));
- try{APP.setReminders(JSON.stringify(L));$('mg').textContent=t(L.length?'Podsećanja su uključena: '+L.length+' u narednih 12 meseci. Stižu kao obaveštenja telefona.':'Podsećanja su isključena.')+(APP.notificationsAllowed()?'':t(' Obaveštenja su isključena u podešavanjima telefona — uključi ih za ovu aplikaciju.'))}catch(e){}}
-if(APP){$('dl').hidden=true;$('nt').hidden=true;document.querySelector('.steps').hidden=true;const ip=document.querySelector('#podsecanja p');ip.dataset.t='Izaberi na šta želiš podsećanje i kada. Telefon će ti slati obaveštenja i kad je aplikacija zatvorena. Izbor se čuva automatski.';
- document.querySelectorAll('[data-c],[data-w]').forEach(b=>b.addEventListener('change',syncApp));
- window.onAppResume=()=>{const n=new Date();if(n.getDate()!==TODAY.getDate())location.reload();else syncApp()};
- const _all=all;all=()=>{_all();syncApp()}}
-all();notify();
+ try{const r=await navigator.serviceWorker?.ready;const o={body:lines.join('\n'),icon:'icon-192.png',tag:'pk-'+ymd(TODAY)};if(r)await r.showNotification(t('Pravoslavni kalendar'),o);else new Notification(t('Pravoslavni kalendar'),o);localStorage.setItem(k,'1')}catch(e){}}
+document.querySelectorAll('[data-c],[data-w]').forEach(b=>b.onchange=()=>{const k=b.dataset.c?'c':'w',v=b.dataset.c||b.dataset.w;PR[k]=PR[k].filter(x=>x!==v);if(b.checked)PR[k].push(v);try{localStorage.setItem('pk-r',JSON.stringify(PR))}catch(e){}delete $('mg').dataset.keep;renderRem()});
+const msg=s=>{$('mg').textContent=t(s);$('mg').dataset.keep=1};
+$('dl').onclick=()=>{try{const u=URL.createObjectURL(new Blob([ics()],{type:'text/calendar;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='pravoslavni-praznici.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);msg('Fajl je napravljen. Otvori ga i dodaj događaje u kalendar.')}catch(e){msg('Pravljenje fajla nije uspelo.')}};
+$('nt').onclick=async()=>{if(Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){msg('Obaveštenja nisu dozvoljena. Na iPhone-u aplikacija prvo mora biti dodata na početni ekran.');renderRem();return}}renderRem();notify(true)};
+if(!APP&&'serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+const resume=()=>{const n=new Date();if(n.getDate()!==TODAY.getDate())location.reload();else{syncApp();notify()}};
+window.onAppResume=resume;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')resume()});
+
+renderStatic();show('danas');syncApp();notify();
 }
 </script>
 </body>

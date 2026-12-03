@@ -3,7 +3,11 @@
 Srpski pravoslavni kalendar: praznici i crvena slova, datumi po starom i novom kalendaru, postovi, ćirilica i latinica, i podsećanja na praznike koja stižu kao obaveštenja telefona.
 
 ## Preuzimanje
-Otvori **Releases** (desno na stranici repozitorijuma), preuzmi `PravoslavniKalendar.apk` na Android telefonu i instaliraj ga. Telefon će tražiti dozvolu za instaliranje iz nepoznatog izvora.
+Otvori **Releases** (desno na stranici repozitorijuma):
+- `PravoslavniKalendar.apk` – za direktnu instalaciju na Android telefonu.
+- `PravoslavniKalendar-PlayStore.aab` – za otpremanje u Google Play Console.
+
+U fascikli `play/` su tekst i grafika za Google Play prodavnicu.
 
 APK se automatski pravi (GitHub Actions) pri svakoj izmeni na grani `main`.
 

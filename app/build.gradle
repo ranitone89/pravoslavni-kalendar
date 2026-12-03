@@ -1,0 +1,32 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'rs.pravoslavni.kalendar'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'rs.pravoslavni.kalendar'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        kalendar {
+            storeFile file('kalendar.keystore')
+            storePassword 'kalendar123'
+            keyAlias 'kalendar'
+            keyPassword 'kalendar123'
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.kalendar }
+        release { minifyEnabled false; signingConfig signingConfigs.kalendar }
+    }
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

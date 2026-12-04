@@ -3,7 +3,7 @@ android {
     namespace 'rs.pravoslavni.kalendar'
     compileSdk 36
     defaultConfig {
-        applicationId 'rs.pravoslavni.kalendar'
+        applicationId 'io.github.ranitone89.pravoslavnikalendar'
         minSdk 26
         targetSdk 36
         versionCode((project.findProperty('vc') ?: '3') as int)
